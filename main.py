@@ -49,15 +49,27 @@ COST: Helius capped at 10k calls/day; Birdeye cached 5 min. QUIET DAY: no signal
 MAX_CHARS = 600
 
 
+def get_entry() -> str:
+    """Return the SOL-DAILY formula exactly as submitted.
+
+    The text lives in exactly one place (ENTRY) so the printed
+    output and the file written to disk can never drift apart.
+    """
+    return ENTRY
+
+
 def main() -> None:
-    assert 1 <= len(ENTRY) <= MAX_CHARS, f"entry is {len(ENTRY)} chars, limit {MAX_CHARS}"
+    entry = get_entry()
+    assert entry == ENTRY, "entry text must come from the single ENTRY constant"
+    assert 1 <= len(entry) <= MAX_CHARS, f"entry is {len(entry)} chars, limit {MAX_CHARS}"
+    assert entry == entry.strip(), "entry must not start or end with whitespace"
     out_path = sys.argv[1] if len(sys.argv) > 1 else "/output/entry.txt"
     parent = os.path.dirname(out_path)
     if parent:
         os.makedirs(parent, exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
-    print(ENTRY)
+        f.write(entry)
+    print(entry)
 
 
 if __name__ == "__main__":
